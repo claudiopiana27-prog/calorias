@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>E2E test index.html</title>
+  <style>iframe{width:1200px;height:900px;border:0}</style>
+</head>
+<body>
+  <div id="out">running…</div>
+  <iframe id="frame"></iframe>
+  <script>
+    // El test usa el almacenamiento real del iframe, así que guarda y restaura
+    // los datos del usuario antes y después de ejecutarse.
+    const REAL_KEY = 'caloritrack.v1';
+    const BACKUP_KEY = '__caloritrack_e2e_backup';
+    const prevData = localStorage.getItem(REAL_KEY);
+    if (prevData !== null) localStorage.setItem(BACKUP_KEY, prevData);
+    else localStorage.removeItem(BACKUP_KEY);
+    localStorage.removeItem(REAL_KEY);
+
+    const frame = document.getElementById('frame');
+    frame.addEventListener('load', function () {
+      const log = [];
+      const ok = (name, cond, extra) => log.push((cond ? 'PASS ' : 'FAIL ') + name + (extra ? ' :: ' + extra : ''));
+      const w = frame.contentWindow;
+      const d = frame.contentDocument;
+
+      try {
+        ok('window.App definido', typeof w.App === 'object');
+        ok('window.Store definido', typeof w.Store === 'object');
+        ok('window.Calculator definido', typeof w.Calculator === 'object');
+        ok('window.PlannerView definido', typeof w.PlannerView === 'object');
+        ok('window.DashboardView definido', typeof w.DashboardView === 'object');
+        ok('window.FoodsView definido', typeof w.FoodsView === 'object');
+        ok('window.ProfileView definido', typeof w.ProfileView === 'object');
+
+        // Navegación
+        w.App.showSection('dashboard');
+        ok('dashboard visible', !d.getElementById('section-dashboard').classList.contains('hidden'));
+        ok('planner oculto', d.getElementById('section-planner').classList.contains('hidden'));
+
+        // Tab semana del dashboard
+        w.DashboardView.setTab('week');
+        ok('panel semana renderizado', d.getElementById('week-panel').innerHTML.length > 200);
+        w.DashboardView.setTab('month');
+        ok('panel mes renderizado', d.getElementById('month-panel').innerHTML.length > 200);
+        w.DashboardView.setTab('day');
+        ok('panel día renderizado', d.getElementById('day-panel').innerHTML.length > 200);
+
+        // Perfil: cambiar peso recalcula TDEE
+        const tdeeAntes = w.Calculator.tdee(w.Store.getProfile());
+        const weightInput = d.getElementById('pf-weight');
+        weightInput.value = '90';
+        weightInput.dispatchEvent(new w.Event('input', { bubbles: true }));
+        const tdeeDespues = w.Calculator.tdee(w.Store.getProfile());
+        ok('cambio de peso recalcula TDEE', tdeeDespues > tdeeAntes, tdeeAntes.toFixed(0) + ' -> ' + tdeeDespues.toFixed(0));
+
+        // Añadir alimento desde el catálogo
+        w.App.showSection('foods');
+        const antes = w.Store.entriesFor(w.Utils.toISODate(new Date())).length;
+        w.Store.addEntry(w.Utils.toISODate(new Date()), w.Store.findFood('platano'), 1, 'desayuno');
+        const despues = w.Store.entriesFor(w.Utils.toISODate(new Date())).length;
+        ok('añadir al plan actualiza store', despues === antes + 1, antes + ' -> ' + despues);
+
+        // Planificador refleja la entrada
+        w.App.showSection('planner');
+        ok('planificador muestra el plátano', d.getElementById('week-grid').innerHTML.indexOf('Plátano') >= 0);
+
+        // Modal se abre
+        w.FoodsView.openModal(w.Utils.toISODate(new Date()), 'cena', false);
+        ok('modal abierto', !d.getElementById('food-modal').classList.contains('hidden'));
+        ok('resultados del modal', d.getElementById('modal-results').innerHTML.indexOf('data-food-pick') >= 0);
+        w.FoodsView.closeModal();
+        ok('modal cerrado', d.getElementById('food-modal').classList.contains('hidden'));
+
+        // Tema
+        const darkAntes = d.documentElement.classList.contains('dark');
+        w.App.applyTheme(darkAntes ? 'light' : 'dark');
+        ok('toggle de tema', d.documentElement.classList.contains('dark') !== darkAntes);
+
+        // Totales del día coherentes con las entradas
+        const iso = w.Utils.toISODate(new Date());
+        const totals = w.Store.dayTotals(iso);
+        const manual = w.Store.entriesFor(iso).reduce((s, e) => s + e.kcal * e.qty, 0);
+        ok('totales del día consistentes', Math.abs(totals.kcal - manual) < 0.001, totals.kcal.toFixed(0) + ' vs ' + manual.toFixed(0));
+      } catch (err) {
+        log.push('FAIL excepción :: ' + err.message + '\n' + err.stack);
+      } finally {
+        const bk = localStorage.getItem(BACKUP_KEY);
+        if (bk !== null) localStorage.setItem(REAL_KEY, bk);
+        else localStorage.removeItem(REAL_KEY);
+        localStorage.removeItem(BACKUP_KEY);
+      }
+
+      document.getElementById('out').textContent = log.join('\n');
+      document.title = log.some((l) => l.startsWith('FAIL')) ? 'HAS_FAILURES' : 'ALL_PASS';
+    });
+    frame.src = '../index.html?v=5';
+  </script>
+</body>
+</html>

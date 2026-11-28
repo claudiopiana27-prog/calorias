@@ -1,0 +1,6 @@
+# Desarrollo: evitar que el navegador sirva versiones antiguas de HTML/JS/CSS.
+<FilesMatch "\.(html|js|css)$">
+    Header set Cache-Control "no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+</FilesMatch>

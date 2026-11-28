@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"><title>Integration test</title></head>
+<body>
+  <div id="out">running…</div>
+  <script src="../js/utils.js?v=5"></script>
+  <script src="../js/data.js?v=5"></script>
+  <script src="../js/calculator.js?v=5"></script>
+  <!-- Clave de almacenamiento propia: el test nunca toca los datos reales de la app -->
+  <script>window.CALORITRACK_STORAGE_KEY = 'caloritrack.test.integration';</script>
+  <script src="../js/store.js?v=5"></script>
+  <script>
+    (function () {
+      const log = [];
+      const ok = (name, cond, extra) => log.push((cond ? 'PASS ' : 'FAIL ') + name + (extra ? ' :: ' + extra : ''));
+      const TEST_KEY = window.CALORITRACK_STORAGE_KEY;
+
+      localStorage.removeItem(TEST_KEY);
+      // forzar recarga del estado limpio
+      Store.resetAll();
+
+      const iso = '2026-10-19';
+      const pollo = Store.findFood('pechuga-pollo');
+      const arroz = Store.findFood('arroz-blanco');
+      const aceite = Store.findFood('aceite-oliva');
+
+      Store.addEntry(iso, pollo, 2, 'almuerzo');   // 231*2 = 462
+      Store.addEntry(iso, arroz, 1, 'almuerzo');   // 205
+      Store.addEntry(iso, aceite, 1, 'cena');      // 90
+      // repetir el mismo alimento+momento debe incrementar la cantidad, no duplicar fila
+      Store.addEntry(iso, pollo, 1, 'almuerzo');   // => qty 3 => 693
+
+      const entries = Store.entriesFor(iso);
+      ok('nº de entradas tras agrupar', entries.length === 3, String(entries.length));
+
+      const t = Store.dayTotals(iso);
+      const expected = 231 * 3 + 205 + 90; // 988
+      ok('total kcal del día', Math.abs(t.kcal - expected) < 0.001, t.kcal + ' vs ' + expected);
+      ok('items contados', t.items === 3, String(t.items));
+
+      // proteínas: pollo 43*3 + arroz 4.3 + aceite 0 = 133.3
+      ok('proteínas del día', Math.abs(t.p - (43 * 3 + 4.3)) < 0.01, t.p.toFixed(2));
+
+      // totalsForDates
+      const tt = Store.totalsForDates([iso, '2026-10-20', '2026-10-21']);
+      ok('totales multi-fecha', Math.abs(tt.kcal - expected) < 0.001);
+      ok('daysLogged', tt.daysLogged === 1, String(tt.daysLogged));
+
+      // persistencia
+      const raw = localStorage.getItem(TEST_KEY);
+      ok('persistido en localStorage', !!raw && raw.indexOf('pechuga-pollo') >= 0);
+
+      // setQty a 0 elimina
+      Store.setQty(iso, entries[0].uid, 0);
+      ok('eliminar entrada', Store.entriesFor(iso).length === 2, String(Store.entriesFor(iso).length));
+
+      // alimento personalizado
+      const custom = Store.addCustomFood({ name: 'Mi batido', portion: '1 vaso', cat: 'Bebidas', kcal: 200, p: 20, c: 10, f: 5 });
+      ok('alimento personalizado en catálogo', Store.allFoods().some((f) => f.id === custom.id));
+      ok('findFood personalizado', !!Store.findFood(custom.id));
+      Store.addEntry('2026-10-19', custom, 1, 'desayuno');
+      ok('personalizado sumado', Math.abs(Store.dayTotals('2026-10-19').kcal - (205 + 90 + 200)) < 0.001, Store.dayTotals('2026-10-19').kcal.toFixed(0));
+      Store.removeCustomFood(custom.id);
+      ok('personalizado eliminado', !Store.findFood(custom.id));
+
+      // export/import
+      const json = Store.exportJSON();
+      const before = Store.dayTotals('2026-10-19').kcal;
+      Store.resetAll();
+      ok('reset borra plan', Store.dayTotals('2026-10-19').kcal === 0);
+      Store.importJSON(json);
+      ok('import restaura plan', Math.abs(Store.dayTotals('2026-10-19').kcal - before) < 0.001, Store.dayTotals('2026-10-19').kcal.toFixed(0));
+
+      localStorage.removeItem(TEST_KEY);
+      document.getElementById('out').textContent = log.join('\n');
+      document.title = log.some((l) => l.startsWith('FAIL')) ? 'HAS_FAILURES' : 'ALL_PASS';
+    })();
+  </script>
+</body>
+</html>

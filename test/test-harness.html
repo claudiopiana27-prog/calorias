@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Test harness CalorTrack</title>
+</head>
+<body>
+  <div id="out">running…</div>
+  <script src="../js/utils.js?v=5"></script>
+  <script src="../js/data.js?v=5"></script>
+  <script src="../js/calculator.js?v=5"></script>
+  <script>
+    (function () {
+      const log = [];
+      const ok = (name, cond, extra) => log.push((cond ? 'PASS ' : 'FAIL ') + name + (extra ? ' :: ' + extra : ''));
+
+      // TMB varón Mifflin: 10*70 + 6.25*170 - 5*30 + 5 = 700 + 1062.5 - 150 + 5 = 1617.5
+      const p = { age: 30, sex: 'male', weightKg: 70, heightCm: 170, activity: 'moderado', goal: 'mantener', formula: 'mifflin' };
+      const bmr = Calculator.bmr(p);
+      ok('TMB Mifflin varón', Math.abs(bmr - 1617.5) < 0.5, bmr.toFixed(2));
+
+      // TMB mujer Mifflin: 10*60 + 6.25*165 - 5*30 - 161 = 600 + 1031.25 - 150 - 161 = 1320.25
+      const pf = Object.assign({}, p, { sex: 'female', weightKg: 60, heightCm: 165 });
+      ok('TMB Mifflin mujer', Math.abs(Calculator.bmr(pf) - 1320.25) < 0.5, Calculator.bmr(pf).toFixed(2));
+
+      // Harris varón: 88.362 + 13.397*70 + 4.799*170 - 5.677*30
+      const harris = Calculator.bmr(Object.assign({}, p, { formula: 'harris' }));
+      const expH = 88.362 + 13.397 * 70 + 4.799 * 170 - 5.677 * 30;
+      ok('TMB Harris varón', Math.abs(harris - expH) < 0.01, harris.toFixed(2) + ' vs ' + expH.toFixed(2));
+
+      // TDEE moderado = 1617.5 * 1.55 = 2507.125
+      ok('TDEE moderado', Math.abs(Calculator.tdee(p) - 1617.5 * 1.55) < 0.01, Calculator.tdee(p).toFixed(2));
+
+      // Objetivo mantener = TDEE
+      ok('Objetivo mantener = TDEE', Math.abs(Calculator.targetCalories(p) - Calculator.tdee(p)) < 0.001);
+
+      // Objetivo perder = 0.85 * TDEE
+      ok('Objetivo perder 15%', Math.abs(Calculator.targetCalories(Object.assign({}, p, { goal: 'perder' })) - Calculator.tdee(p) * 0.85) < 0.001);
+
+      // IMC = 70 / 1.7^2 = 24.22
+      ok('IMC', Math.abs(Calculator.bmi(p) - 70 / (1.7 * 1.7)) < 0.001, Calculator.bmi(p).toFixed(2));
+
+      // Fechas
+      const d = new Date(2026, 9, 19); // lunes 19 oct 2026
+      ok('startOfWeek lunes', Utils.toISODate(Utils.startOfWeek(d)) === '2026-10-19', Utils.toISODate(Utils.startOfWeek(d)));
+      ok('addDays', Utils.toISODate(Utils.addDays(d, 6)) === '2026-10-25');
+      ok('daysInMonth oct', Utils.daysInMonth(2026, 9) === 31);
+      ok('daysInMonth feb bisiesto', Utils.daysInMonth(2024, 1) === 29);
+
+      // Catálogo
+      ok('catálogo tiene alimentos', window.SEED_FOODS.length >= 60, String(window.SEED_FOODS.length));
+      ok('categorías definidas', window.FOOD_CATEGORIES.length >= 8);
+      ok('5 momentos del día', window.MEAL_SLOTS.length === 5);
+
+      // Suma de kcal de un plato de prueba
+      const avena = window.SEED_FOODS.find((f) => f.id === 'avena');
+      const platano = window.SEED_FOODS.find((f) => f.id === 'platano');
+      ok('suma kcal desayuno', (avena.kcal + platano.kcal) === 150 + 107, String(avena.kcal + platano.kcal));
+
+      document.getElementById('out').textContent = log.join('\n');
+      document.title = log.some((l) => l.startsWith('FAIL')) ? 'HAS_FAILURES' : 'ALL_PASS';
+    })();
+  </script>
+</body>
+</html>

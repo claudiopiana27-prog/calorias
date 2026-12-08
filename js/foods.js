@@ -181,18 +181,21 @@ window.FoodsView = (function () {
 
   function saveNewFood(alsoAdd) {
     const name = els.nf.name.value.trim();
-    const kcal = Number(els.nf.kcal.value);
+    const kcalRaw = els.nf.kcal.value.trim();
+    const kcal = Number(kcalRaw);
+    const macros = ['p', 'c', 'f'].map((k) => Number(els.nf[k].value.trim() || 0));
     if (!name) { alert('Indica un nombre para el alimento.'); return; }
-    if (!isFinite(kcal) || kcal < 0) { alert('Indica las calorías (kcal) por porción.'); return; }
+    if (!kcalRaw || !isFinite(kcal) || kcal < 0) { alert('Indica las calorías (kcal) por porción.'); return; }
+    if (macros.some((v) => !isFinite(v) || v < 0)) { alert('Los macronutrientes no pueden ser negativos.'); return; }
 
     const food = Store.addCustomFood({
       name: name,
       portion: els.nf.portion.value.trim() || '1 porción',
       cat: els.nf.cat.value || 'Ultraprocesados y snacks',
       kcal: kcal,
-      p: Number(els.nf.p.value) || 0,
-      c: Number(els.nf.c.value) || 0,
-      f: Number(els.nf.f.value) || 0
+      p: macros[0],
+      c: macros[1],
+      f: macros[2]
     });
 
     App.toast('Alimento guardado en tu catálogo');

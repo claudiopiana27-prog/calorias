@@ -5,11 +5,14 @@
   "description": "MiBalance · Seguimiento de calorías e ingesta semanal",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "build:css": "tailwindcss -c tailwind.config.cjs -i ./css/tailwind.src.css -o ./css/tailwind.css --minify",
+    "dev": "npm run build:css && vite",
+    "watch:css": "tailwindcss -c tailwind.config.cjs -i ./css/tailwind.src.css -o ./css/tailwind.css --watch",
+    "build": "npm run build:css && vite build",
     "preview": "vite preview"
   },
   "devDependencies": {
+    "tailwindcss": "^3.4.17",
     "vite": "^8.4.2"
   }
 }

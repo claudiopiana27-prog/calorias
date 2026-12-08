@@ -250,7 +250,7 @@ window.Store = (function () {
   function importJSON(text) {
     const parsed = JSON.parse(text);
     if (!parsed || typeof parsed !== 'object' || !parsed.profile || typeof parsed.profile !== 'object') {
-      throw new Error('El archivo no tiene el formato de CalorTrack.');
+      throw new Error('El archivo no tiene el formato de MiBalance.');
     }
     state = normalize(parsed);
     emit();

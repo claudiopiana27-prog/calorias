@@ -108,6 +108,9 @@ window.DashboardView = (function () {
     const sumMacro = kcalP + kcalC + kcalF || 1;
     const mt = Calculator.macroTargets(p);
 
+    // % de cada objetivo de macro ya consumido (para las barras del día).
+    const targetPct = (consumed, targetG) => (targetG > 0 ? Utils.clamp((consumed / targetG) * 100, 0, 100) : 0);
+
     const entries = Store.entriesFor(iso);
     const mealRows = window.MEAL_SLOTS.map((slot) => {
       const items = entries.filter((e) => (e.slot || 'desayuno') === slot.id);
@@ -154,9 +157,9 @@ window.DashboardView = (function () {
           <div class="divider"></div>
           <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">Objetivo de macros</p>
           <div class="space-y-3.5">
-            ${Charts.macroBar('Proteínas', mt.protein.g, mt.protein.kcal, 0, 'bg-violet-300')}
-            ${Charts.macroBar('Carbohidratos', mt.carbs.g, mt.carbs.kcal, 0, 'bg-sky-300')}
-            ${Charts.macroBar('Grasas', mt.fat.g, mt.fat.kcal, 0, 'bg-amber-300')}
+            ${Charts.macroBar('Proteínas', mt.protein.g, mt.protein.kcal, targetPct(totals.p, mt.protein.g), 'bg-violet-300')}
+            ${Charts.macroBar('Carbohidratos', mt.carbs.g, mt.carbs.kcal, targetPct(totals.c, mt.carbs.g), 'bg-sky-300')}
+            ${Charts.macroBar('Grasas', mt.fat.g, mt.fat.kcal, targetPct(totals.f, mt.fat.g), 'bg-amber-300')}
           </div>
         </div>
 
@@ -175,7 +178,9 @@ window.DashboardView = (function () {
     const target = Calculator.targetCalories(p);
     const tdee = Calculator.tdee(p);
     const totals = Store.totalsForDates(isoDates);
-    const spent = tdee * 7;
+    // Solo cuentan los días transcurridos: no se "gasta" lo que todavía no ha pasado.
+    const elapsed = isoDates.filter((iso) => Utils.parseISO(iso) <= new Date()).length;
+    const spent = tdee * elapsed;
     const balance = totals.kcal - spent;
     const avg = totals.daysLogged ? totals.kcal / totals.daysLogged : 0;
     const project = avg * 7;
@@ -209,7 +214,7 @@ window.DashboardView = (function () {
     els.weekPanel.innerHTML = `
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         ${statCard('Consumido', Utils.fmt(totals.kcal) + ' kcal', Utils.fmt(totals.daysLogged) + ' día(s) con registro', 'text-brand-600 dark:text-brand-400')}
-        ${statCard('Gastado (TDEE)', Utils.fmt(spent) + ' kcal', 'TDEE × 7 días', 'text-emerald-500')}
+        ${statCard('Gastado (TDEE)', Utils.fmt(spent) + ' kcal', elapsed ? 'TDEE ' + Utils.fmt(tdee) + ' × ' + elapsed + ' día(s) transcurrido(s)' : 'sin días transcurridos', 'text-emerald-500')}
         ${statCard('Balance semanal', (balance === 0 ? '0' : (balance < 0 ? '−' : '+') + Utils.fmt(Math.abs(balance))) + ' kcal', balance < 0 ? 'déficit acumulado' : balance > 0 ? 'excedente acumulado' : 'equilibrio', balance <= 0 ? 'text-emerald-500' : 'text-rose-500')}
         ${statCard('Media diaria', Utils.fmt(avg) + ' kcal', 'proyección semanal ' + Utils.fmt(project) + ' kcal', '')}
       </div>

@@ -121,6 +121,7 @@ window.App = (function () {
       PlannerView.render();
       DashboardView.render();
       ProfileView.render();
+      FoodsView.renderList();
       renderHeaderChip();
     });
 

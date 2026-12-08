@@ -90,7 +90,7 @@ window.PlannerView = (function () {
         </div>
 
         <div class="mt-2.5">
-          ${Charts.progressBar(pct, balance > 0 ? 'bg-rose-400' : 'bg-brand-600', 'del objetivo', Utils.fmt(target) + ' kcal')}
+          ${Charts.progressBar(pct, balance > 0 ? 'bg-rose-400' : 'bg-brand-600', Utils.fmt(pct * 100) + ' % del objetivo', Utils.fmt(target) + ' kcal')}
         </div>
 
         ${window.MEAL_SLOTS.map((slot) => mealBlock(iso, slot, entries)).join('')}
@@ -120,7 +120,7 @@ window.PlannerView = (function () {
       card('Consumido', Utils.fmt(totals.kcal) + ' kcal', Utils.fmt(totals.daysLogged) + ' día(s) con registro', 'text-brand-600 dark:text-brand-400') +
       card('Gastado (TDEE)', Utils.fmt(spent) + ' kcal', 'TDEE ' + Utils.fmt(tdee) + ' × ' + daysElapsed + ' día(s) transcurrido(s)', 'text-emerald-500') +
       card('Balance', (balance === 0 ? '0' : (balance < 0 ? '−' : '+') + Utils.fmt(Math.abs(balance))) + ' kcal',
-        daysElapsed === 0 ? 'sin días transcurridos' : balance < 0 ? 'déficit' : balance > 0 ? 'excedente' : 'equilibrio', balance < 0 ? 'text-emerald-500' : 'text-rose-500') +
+        daysElapsed === 0 ? 'sin días transcurridos' : balance < 0 ? 'déficit' : balance > 0 ? 'excedente' : 'equilibrio', balance <= 0 ? 'text-emerald-500' : 'text-rose-500') +
       card('Media diaria', Utils.fmt(avg) + ' kcal', 'objetivo ' + Utils.fmt(target) + ' kcal', '');
   }
 

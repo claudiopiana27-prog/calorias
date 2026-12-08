@@ -58,11 +58,11 @@ window.Calculator = (function () {
   }
 
   function bmiInfo(value) {
-    if (!value) return { label: '—', color: 'text-slate-400' };
-    if (value < 18.5) return { label: 'Bajo peso', color: 'text-sky-500' };
-    if (value < 25) return { label: 'Peso normal', color: 'text-emerald-500' };
-    if (value < 30) return { label: 'Sobrepeso', color: 'text-amber-500' };
-    return { label: 'Obesidad', color: 'text-rose-500' };
+    if (!value) return { label: '—', color: 'text-slate-500 dark:text-slate-400' };
+    if (value < 18.5) return { label: 'Bajo peso', color: 'text-sky-700 dark:text-sky-400' };
+    if (value < 25) return { label: 'Peso normal', color: 'text-emerald-700 dark:text-emerald-400' };
+    if (value < 30) return { label: 'Sobrepeso', color: 'text-amber-700 dark:text-amber-400' };
+    return { label: 'Obesidad', color: 'text-rose-700 dark:text-rose-400' };
   }
 
   /** Reparto de macros sugerido: proteína 1.8 g/kg, grasas 25 % kcal, resto HC */

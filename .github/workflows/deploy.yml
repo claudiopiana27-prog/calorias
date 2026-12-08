@@ -1,4 +1,4 @@
-name: Deploy Vue to GitHub Pages
+name: Deploy MiBalance to GitHub Pages
 
 on:
   push:

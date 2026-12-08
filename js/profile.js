@@ -142,7 +142,7 @@ window.ProfileView = (function () {
     const diff = totals.kcal - target;
     const over = diff > 0;
     els.todayMini.innerHTML = `
-      <p class="text-2xl font-extrabold tracking-tight">${Utils.fmt(totals.kcal)} <span class="text-sm font-semibold text-slate-400">/ ${Utils.fmt(target)} kcal</span></p>
+      <p class="text-2xl font-extrabold tracking-tight">${Utils.fmt(totals.kcal)} <span class="text-sm font-semibold text-slate-500 dark:text-slate-400">/ ${Utils.fmt(target)} kcal</span></p>
       <div class="mt-3">${Charts.progressBar(target ? totals.kcal / target : 0, over ? 'bg-rose-500' : 'bg-emerald-500',
         'Consumido hoy', (totals.kcal > 0 ? (over ? '+' : '') + Utils.fmt(diff) + ' kcal' : 'sin registros'))}</div>
       <p class="text-xs text-slate-500 dark:text-slate-400 mt-2.5">${totals.items} alimento(s) registrado(s) hoy.</p>`;
@@ -153,7 +153,7 @@ window.ProfileView = (function () {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'caloritrack-datos-' + Utils.toISODate(new Date()) + '.json';
+    a.download = 'mibalance-datos-' + Utils.toISODate(new Date()) + '.json';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

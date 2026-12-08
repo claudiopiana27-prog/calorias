@@ -48,9 +48,9 @@ window.App = (function () {
     const totals = Store.dayTotals(iso);
     const target = Calculator.targetCalories(p);
     const diff = totals.kcal - target;
-    const cls = diff > 0 ? 'text-rose-500' : 'text-emerald-500';
+    const cls = diff > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400';
     $('#header-chip').innerHTML =
-      `<span class="text-slate-500 dark:text-slate-400">Hoy</span>
+      `<span class="text-slate-600 dark:text-slate-400">Hoy</span>
        <span>${Utils.fmt(totals.kcal)} / ${Utils.fmt(target)} kcal</span>
        <span class="${cls}">${diff > 0 ? '+' : ''}${Utils.fmt(diff)}</span>`;
   }

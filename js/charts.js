@@ -47,7 +47,7 @@ window.Charts = (function () {
         ${data.map((d) => `
           <div class="flex-1 min-w-0 text-center">
             <p class="text-[11px] font-bold text-slate-600 dark:text-slate-300 truncate">${esc(d.label)}</p>
-            ${d.sublabel ? `<p class="text-[10px] text-slate-400 truncate">${esc(d.sublabel)}</p>` : ''}
+            ${d.sublabel ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${esc(d.sublabel)}</p>` : ''}
           </div>`).join('')}
       </div>
       ${legend}`;

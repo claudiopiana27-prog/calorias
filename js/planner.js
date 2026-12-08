@@ -31,7 +31,7 @@ window.PlannerView = (function () {
       <li class="flex items-center gap-2 py-1.5 food-row rounded-lg px-1.5 -mx-1.5">
         <div class="min-w-0 flex-1">
           <p class="text-[13px] font-semibold leading-tight truncate" title="${Utils.esc(entry.name)}">${Utils.esc(entry.name)}</p>
-          <p class="text-[10px] text-slate-400 truncate">${Utils.esc(entry.portion || '')}</p>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${Utils.esc(entry.portion || '')}</p>
         </div>
         <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">${Utils.fmt(entry.kcal * entry.qty)}</span>
         <div class="flex items-center gap-0.5 shrink-0">
@@ -48,13 +48,13 @@ window.PlannerView = (function () {
     const kcal = items.reduce((s, e) => s + e.kcal * e.qty, 0);
     const list = items.length
       ? `<ul class="mt-1 divide-y divide-slate-100 dark:divide-slate-800/70">${items.map((e) => entryRow(iso, e)).join('')}</ul>`
-      : `<p class="text-[11px] text-slate-400 mt-1 italic">Sin registros</p>`;
+      : `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 italic">Sin registros</p>`;
     return `
       <div class="mt-2">
         <div class="flex items-center justify-between gap-1">
           <button class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 hover:text-brand-600 transition"
                   data-act="add" data-date="${iso}" data-slot="${slot.id}">${Utils.esc(slot.label)}</button>
-          <span class="text-[11px] font-bold ${kcal ? 'text-brand-600 dark:text-brand-400' : 'text-slate-300 dark:text-slate-600'}">${kcal ? Utils.fmt(kcal) : '0'}</span>
+          <span class="text-[11px] font-bold ${kcal ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400'}">${kcal ? Utils.fmt(kcal) : '0'}</span>
         </div>
         ${list}
       </div>`;
@@ -71,8 +71,8 @@ window.PlannerView = (function () {
     const hasData = totals.items > 0;
     const pct = target ? totals.kcal / target : 0;
 
-    const headerColor = !hasData ? 'text-slate-400'
-      : balance <= 0 ? 'text-emerald-500' : 'text-rose-500';
+    const headerColor = !hasData ? 'text-slate-500 dark:text-slate-400'
+      : balance <= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400';
     const balanceText = !hasData ? '—'
       : (balance <= 0 ? '−' : '+') + Utils.fmt(Math.abs(balance)) + ' kcal';
 
@@ -81,10 +81,10 @@ window.PlannerView = (function () {
         <div class="flex items-baseline justify-between gap-2">
           <div>
             <p class="font-extrabold text-sm">${Utils.WEEKDAYS_LONG[(date.getDay() + 6) % 7]}</p>
-            <p class="text-[11px] text-slate-400">${date.getDate()} ${Utils.MONTHS[date.getMonth()]}${isToday ? ' · hoy' : ''}</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">${date.getDate()} ${Utils.MONTHS[date.getMonth()]}${isToday ? ' · hoy' : ''}</p>
           </div>
           <div class="text-right">
-            <p class="font-extrabold text-sm ${headerColor}">${Utils.fmt(totals.kcal)} <span class="text-[10px] font-semibold text-slate-400">kcal</span></p>
+            <p class="font-extrabold text-sm ${headerColor}">${Utils.fmt(totals.kcal)} <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">kcal</span></p>
             <p class="text-[10px] font-bold ${headerColor}">${balanceText}</p>
           </div>
         </div>
@@ -113,14 +113,14 @@ window.PlannerView = (function () {
       <div class="card p-3.5">
         <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${label}</p>
         <p class="text-2xl font-extrabold tracking-tight mt-0.5 ${color || ''}">${value}</p>
-        <p class="text-[11px] text-slate-400 mt-0.5">${sub}</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${sub}</p>
       </div>`;
 
     els.summary.innerHTML =
       card('Consumido', Utils.fmt(totals.kcal) + ' kcal', Utils.fmt(totals.daysLogged) + ' día(s) con registro', 'text-brand-600 dark:text-brand-400') +
-      card('Gastado (TDEE)', Utils.fmt(spent) + ' kcal', 'TDEE ' + Utils.fmt(tdee) + ' × ' + daysElapsed + ' día(s) transcurrido(s)', 'text-emerald-500') +
+      card('Gastado (TDEE)', Utils.fmt(spent) + ' kcal', 'TDEE ' + Utils.fmt(tdee) + ' × ' + daysElapsed + ' día(s) transcurrido(s)', 'text-emerald-700 dark:text-emerald-400') +
       card('Balance', (balance === 0 ? '0' : (balance < 0 ? '−' : '+') + Utils.fmt(Math.abs(balance))) + ' kcal',
-        daysElapsed === 0 ? 'sin días transcurridos' : balance < 0 ? 'déficit' : balance > 0 ? 'excedente' : 'equilibrio', balance <= 0 ? 'text-emerald-500' : 'text-rose-500') +
+        daysElapsed === 0 ? 'sin días transcurridos' : balance < 0 ? 'déficit' : balance > 0 ? 'excedente' : 'equilibrio', balance <= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400') +
       card('Media diaria', Utils.fmt(avg) + ' kcal', 'objetivo ' + Utils.fmt(target) + ' kcal', '');
   }
 

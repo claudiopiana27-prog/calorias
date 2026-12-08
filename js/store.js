@@ -116,7 +116,7 @@ window.Store = (function () {
       const raw = localStorage.getItem(KEY);
       return raw ? normalize(JSON.parse(raw)) : defaultState();
     } catch (e) {
-      console.warn('[CalorTrack] No se pudo leer localStorage, se usa estado por defecto.', e);
+      console.warn('[MiBalance] No se pudo leer localStorage, se usa estado por defecto.', e);
       return defaultState();
     }
   }
@@ -125,7 +125,7 @@ window.Store = (function () {
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
     } catch (e) {
-      console.warn('[CalorTrack] No se pudo guardar en localStorage.', e);
+      console.warn('[MiBalance] No se pudo guardar en localStorage.', e);
     }
   }
 

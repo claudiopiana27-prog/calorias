@@ -82,14 +82,14 @@ window.FoodsView = (function () {
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
             <p class="font-bold leading-tight">${Utils.esc(food.name)} ${custom ? '<span class="ml-1 text-[9px] align-middle font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-brand-100 text-brand-700 dark:bg-brand-900 dark:text-brand-300">mío</span>' : ''}</p>
-            <p class="text-xs text-slate-400 mt-0.5">${Utils.esc(food.portion)} · ${Utils.esc(food.cat)}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${Utils.esc(food.portion)} · ${Utils.esc(food.cat)}</p>
           </div>
-          <p class="text-lg font-extrabold whitespace-nowrap">${Utils.fmt(food.kcal)}<span class="text-[10px] font-bold text-slate-400"> kcal</span></p>
+          <p class="text-lg font-extrabold whitespace-nowrap">${Utils.fmt(food.kcal)}<span class="text-[10px] font-bold text-slate-500 dark:text-slate-400"> kcal</span></p>
         </div>
         <div class="flex gap-3 mt-3 text-[11px] text-slate-500 dark:text-slate-400">
-          <span>P <b class="text-violet-500">${Utils.fmt(food.p, 1)}</b>g</span>
-          <span>HC <b class="text-sky-500">${Utils.fmt(food.c, 1)}</b>g</span>
-          <span>G <b class="text-amber-500">${Utils.fmt(food.f, 1)}</b>g</span>
+          <span>P <b class="text-violet-700 dark:text-violet-400">${Utils.fmt(food.p, 1)}</b>g</span>
+          <span>HC <b class="text-sky-700 dark:text-sky-400">${Utils.fmt(food.c, 1)}</b>g</span>
+          <span>G <b class="text-amber-700 dark:text-amber-400">${Utils.fmt(food.f, 1)}</b>g</span>
         </div>
         <div class="flex gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
           <button class="btn-ghost flex-1 text-xs" data-food-add="${food.id}">+ Añadir al plan</button>
@@ -102,7 +102,7 @@ window.FoodsView = (function () {
     let list = Store.allFoods().filter((f) => matches(f, filters.search, filters.cat));
     list.sort((a, b) => (a.custom === b.custom ? a.name.localeCompare(b.name) : (a.custom ? -1 : 1)));
     if (!list.length) {
-      els.list.innerHTML = `<div class="col-span-full card p-8 text-center text-sm text-slate-400">
+      els.list.innerHTML = `<div class="col-span-full card p-8 text-center text-sm text-slate-500 dark:text-slate-400">
         No hay alimentos que coincidan con la búsqueda.</div>`;
       return;
     }
@@ -165,17 +165,17 @@ window.FoodsView = (function () {
     let list = Store.allFoods().filter((f) => matches(f, search, cat));
     list.sort((a, b) => (a.custom === b.custom ? a.name.localeCompare(b.name) : (a.custom ? -1 : 1)));
     if (!list.length) {
-      els.modalResults.innerHTML = `<p class="text-sm text-slate-400 py-6 text-center">Sin resultados. Crea un alimento personalizado.</p>`;
+      els.modalResults.innerHTML = `<p class="text-sm text-slate-500 dark:text-slate-400 py-6 text-center">Sin resultados. Crea un alimento personalizado.</p>`;
       return;
     }
     els.modalResults.innerHTML = list.map((f) => `
       <button class="w-full text-left py-2.5 food-row rounded-lg px-2 flex items-center gap-3" data-food-pick="${f.id}">
         <div class="min-w-0 flex-1">
           <p class="text-sm font-semibold leading-tight truncate">${Utils.esc(f.name)}</p>
-          <p class="text-[11px] text-slate-400 truncate">${Utils.esc(f.portion)} · ${Utils.esc(f.cat)}</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${Utils.esc(f.portion)} · ${Utils.esc(f.cat)}</p>
         </div>
         <span class="text-sm font-bold whitespace-nowrap">${Utils.fmt(f.kcal)}</span>
-        <span class="text-[10px] text-slate-400">kcal</span>
+        <span class="text-[10px] text-slate-500 dark:text-slate-400">kcal</span>
       </button>`).join('');
   }
 

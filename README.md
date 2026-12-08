@@ -75,8 +75,7 @@ relativas).
   GitHub Pages.
 - **Si algún día migras a rutas reales** (`/dashboard`, sin `#`), GitHub Pages
   devolverá 404 al recargar. Soluciones: usar rutas hash o añadir un `404.html`
-  de respaldo. Ojo: el scaffold de `MiBalance/` usa `createWebHistory`, que sí
-  fallaría al recargar una ruta interna.
+  de respaldo.
 - **Dependencias externas**: Tailwind ya va compilado en local; solo Google
   Fonts se carga por CDN (si falla, se usa la fuente del sistema).
 - **`.htaccess`**: GitHub Pages lo ignora (es exclusivo de Apache). No afecta

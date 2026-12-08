@@ -77,7 +77,7 @@ window.DashboardView = (function () {
       <div class="card p-4">
         <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${label}</p>
         <p class="text-2xl font-extrabold tracking-tight mt-1 ${color || ''}">${value}</p>
-        <p class="text-[11px] text-slate-400 mt-1">${sub || ''}</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${sub || ''}</p>
       </div>`;
   }
 
@@ -120,9 +120,9 @@ window.DashboardView = (function () {
         <div class="flex items-start justify-between gap-3 py-2.5 border-b border-slate-100 dark:border-slate-800 last:border-0">
           <div class="min-w-0">
             <p class="text-sm font-bold">${Utils.esc(slot.label)}</p>
-            <p class="text-xs text-slate-400 truncate">${names}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${names}</p>
           </div>
-          <p class="text-sm font-bold whitespace-nowrap ${kcal ? '' : 'text-slate-300 dark:text-slate-600'}">${Utils.fmt(kcal)} kcal</p>
+          <p class="text-sm font-bold whitespace-nowrap ${kcal ? '' : 'text-slate-500 dark:text-slate-400'}">${Utils.fmt(kcal)} kcal</p>
         </div>`;
     }).join('');
 
@@ -131,9 +131,9 @@ window.DashboardView = (function () {
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p class="font-extrabold text-lg">${Utils.WEEKDAYS_LONG[(date.getDay() + 6) % 7]}, ${date.getDate()} de ${Utils.MONTHS[date.getMonth()].toLowerCase()}</p>
-            <p class="text-xs text-slate-400">${totals.items} alimento(s) registrado(s)</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${totals.items} alimento(s) registrado(s)</p>
           </div>
-          ${totals.items ? balanceBadge(diffTdee) : '<span class="text-xs text-slate-400">Sin registros este día</span>'}
+          ${totals.items ? balanceBadge(diffTdee) : '<span class="text-xs text-slate-500 dark:text-slate-400">Sin registros este día</span>'}
         </div>
         <div class="mt-4">
           ${Charts.progressBar(pct, diffTarget > 0 ? 'bg-rose-500' : 'bg-brand-600',
@@ -142,7 +142,7 @@ window.DashboardView = (function () {
         <div class="flex flex-wrap gap-x-6 gap-y-1 mt-2 text-xs text-slate-500 dark:text-slate-400">
           <span>Gasto total (TDEE): <b class="text-slate-700 dark:text-slate-200">${Utils.fmt(tdee)} kcal</b></span>
           <span>Objetivo: <b class="text-slate-700 dark:text-slate-200">${Utils.fmt(target)} kcal</b></span>
-          <span>Diferencia con objetivo: <b class="${diffTarget > 0 ? 'text-rose-500' : 'text-emerald-500'}">${diffTarget > 0 ? '+' : ''}${Utils.fmt(diffTarget)} kcal</b></span>
+          <span>Diferencia con objetivo: <b class="${diffTarget > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}">${diffTarget > 0 ? '+' : ''}${Utils.fmt(diffTarget)} kcal</b></span>
         </div>
       </div>
 
@@ -206,22 +206,22 @@ window.DashboardView = (function () {
         <tr class="border-b border-slate-100 dark:border-slate-800 last:border-0">
           <td class="py-2 font-semibold">${Utils.WEEKDAYS_LONG[i]}</td>
           <td class="py-2 text-right">${Utils.fmt(t.kcal)}</td>
-          <td class="py-2 text-right text-slate-400">${Utils.fmt(tdee)}</td>
-          <td class="py-2 text-right font-bold ${bal <= 0 ? 'text-emerald-500' : 'text-rose-500'}">${bal <= 0 ? '−' : '+'}${Utils.fmt(Math.abs(bal))}</td>
+          <td class="py-2 text-right text-slate-500 dark:text-slate-400">${Utils.fmt(tdee)}</td>
+          <td class="py-2 text-right font-bold ${bal <= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${bal <= 0 ? '−' : '+'}${Utils.fmt(Math.abs(bal))}</td>
         </tr>`;
     }).join('');
 
     els.weekPanel.innerHTML = `
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         ${statCard('Consumido', Utils.fmt(totals.kcal) + ' kcal', Utils.fmt(totals.daysLogged) + ' día(s) con registro', 'text-brand-600 dark:text-brand-400')}
-        ${statCard('Gastado (TDEE)', Utils.fmt(spent) + ' kcal', elapsed ? 'TDEE ' + Utils.fmt(tdee) + ' × ' + elapsed + ' día(s) transcurrido(s)' : 'sin días transcurridos', 'text-emerald-500')}
-        ${statCard('Balance semanal', (balance === 0 ? '0' : (balance < 0 ? '−' : '+') + Utils.fmt(Math.abs(balance))) + ' kcal', balance < 0 ? 'déficit acumulado' : balance > 0 ? 'excedente acumulado' : 'equilibrio', balance <= 0 ? 'text-emerald-500' : 'text-rose-500')}
+        ${statCard('Gastado (TDEE)', Utils.fmt(spent) + ' kcal', elapsed ? 'TDEE ' + Utils.fmt(tdee) + ' × ' + elapsed + ' día(s) transcurrido(s)' : 'sin días transcurridos', 'text-emerald-700 dark:text-emerald-400')}
+        ${statCard('Balance semanal', (balance === 0 ? '0' : (balance < 0 ? '−' : '+') + Utils.fmt(Math.abs(balance))) + ' kcal', balance < 0 ? 'déficit acumulado' : balance > 0 ? 'excedente acumulado' : 'equilibrio', balance <= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400')}
         ${statCard('Media diaria', Utils.fmt(avg) + ' kcal', 'proyección semanal ' + Utils.fmt(project) + ' kcal', '')}
       </div>
 
       <div class="card p-5 mb-4">
         <p class="font-bold mb-1">Consumido vs. gasto por día</p>
-        <p class="text-xs text-slate-400 mb-4">La línea discontinua marca tu gasto calórico diario (TDEE).</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">La línea discontinua marca tu gasto calórico diario (TDEE).</p>
         ${Charts.barChart(chartData, { goalLabel: 'Gasto (TDEE)' })}
       </div>
 
@@ -229,7 +229,7 @@ window.DashboardView = (function () {
         <p class="font-bold mb-3">Detalle diario</p>
         <table class="w-full text-sm">
           <thead>
-            <tr class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-200 dark:border-slate-800">
+            <tr class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
               <th class="text-left py-2 font-bold">Día</th>
               <th class="text-right py-2 font-bold">Consumido</th>
               <th class="text-right py-2 font-bold">Gastado</th>
@@ -306,14 +306,14 @@ window.DashboardView = (function () {
     els.monthPanel.innerHTML = `
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         ${statCard('Consumido (mes)', Utils.fmt(totals.kcal) + ' kcal', Utils.fmt(totals.daysLogged) + ' día(s) con registro', 'text-brand-600 dark:text-brand-400')}
-        ${statCard('Gastado (transcurrido)', Utils.fmt(spentElapsed) + ' kcal', elapsedDates.length ? 'TDEE × ' + elapsedDates.length + ' día(s)' : 'sin días transcurridos', 'text-emerald-500')}
-        ${statCard('Balance ' + (isCurrentMonth ? 'parcial' : 'final'), (balance === 0 ? '0' : (balance < 0 ? '−' : '+') + Utils.fmt(Math.abs(balance))) + ' kcal', elapsedDates.length ? 'sobre ' + elapsedDates.length + ' días transcurridos' : 'sin días transcurridos', balance <= 0 ? 'text-emerald-500' : 'text-rose-500')}
+        ${statCard('Gastado (transcurrido)', Utils.fmt(spentElapsed) + ' kcal', elapsedDates.length ? 'TDEE × ' + elapsedDates.length + ' día(s)' : 'sin días transcurridos', 'text-emerald-700 dark:text-emerald-400')}
+        ${statCard('Balance ' + (isCurrentMonth ? 'parcial' : 'final'), (balance === 0 ? '0' : (balance < 0 ? '−' : '+') + Utils.fmt(Math.abs(balance))) + ' kcal', elapsedDates.length ? 'sobre ' + elapsedDates.length + ' días transcurridos' : 'sin días transcurridos', balance <= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400')}
         ${statCard('Proyección', Utils.fmt(projection) + ' kcal', isCurrentMonth ? 'estimada a fin de mes' : 'total registrado', '')}
       </div>
 
       <div class="card p-5 mb-4">
         <p class="font-bold mb-1">Ingesta agregada por semana</p>
-        <p class="text-xs text-slate-400 mb-4">La línea discontinua marca el gasto del periodo.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">La línea discontinua marca el gasto del periodo.</p>
         ${Charts.barChart(chartData, { goalLabel: 'Gasto del periodo' })}
       </div>
 
@@ -332,7 +332,7 @@ window.DashboardView = (function () {
             <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">Carbohidratos totales</span><b>${Utils.fmt(totals.c)} g</b></div>
             <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">Grasas totales</span><b>${Utils.fmt(totals.f)} g</b></div>
             <div class="divider"></div>
-            <p class="text-xs text-slate-400">La proyección usa tu media diaria de los días con registro y la multiplica por los ${nDays} días del mes.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">La proyección usa tu media diaria de los días con registro y la multiplica por los ${nDays} días del mes.</p>
           </div>
         </div>
       </div>`;

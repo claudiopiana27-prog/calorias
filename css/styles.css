@@ -1,5 +1,5 @@
 /* ============================================================
-   CalorTrack · estilos base (complementan Tailwind CDN)
+   MiBalance · estilos base (complementan Tailwind)
    ============================================================ */
 
 :root { color-scheme: light dark; }
@@ -36,10 +36,11 @@ html.dark .nav-tab:hover { color: #f1f5f9; }
 .dash-tab {
   padding: 0.4rem 1rem;
   border-radius: 0.8rem;
-  color: #64748b;
+  color: #475569;
   transition: all .15s ease;
 }
 .dash-tab.active { background: #fff; color: #1c2b74; box-shadow: 0 1px 3px rgba(15, 23, 42, .15); }
+html.dark .dash-tab { color: #cbd5e1; }
 html.dark .dash-tab.active { background: #334155; color: #fff; }
 
 /* ---------- Controles ---------- */
@@ -257,8 +258,8 @@ html.dark .qty-badge { background: rgba(54, 93, 245, .22); color: #bcd0ff; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.35rem;
-  height: 1.35rem;
+  width: 1.5rem;
+  height: 1.5rem;
   border-radius: .4rem;
   border: 1px solid #e2e8f0;
   background: #fff;

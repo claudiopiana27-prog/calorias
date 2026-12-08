@@ -249,7 +249,8 @@ window.DashboardView = (function () {
 
     const today = new Date();
     const isCurrentMonth = today.getFullYear() === year && today.getMonth() === monthIdx;
-    const elapsedDates = isCurrentMonth ? allDates.filter((iso) => Utils.parseISO(iso) <= today) : allDates;
+    // Solo cuentan los días que ya pasaron: en meses futuros no hay gasto ni balance.
+    const elapsedDates = allDates.filter((iso) => Utils.parseISO(iso) <= today);
 
     const totals = Store.totalsForDates(allDates);
     const elapsedTotals = Store.totalsForDates(elapsedDates);
@@ -300,8 +301,8 @@ window.DashboardView = (function () {
     els.monthPanel.innerHTML = `
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         ${statCard('Consumido (mes)', Utils.fmt(totals.kcal) + ' kcal', Utils.fmt(totals.daysLogged) + ' día(s) con registro', 'text-brand-600 dark:text-brand-400')}
-        ${statCard('Gastado (transcurrido)', Utils.fmt(spentElapsed) + ' kcal', 'TDEE × ' + elapsedDates.length + ' día(s)', 'text-emerald-500')}
-        ${statCard('Balance ' + (isCurrentMonth ? 'parcial' : 'final'), (balance === 0 ? '0' : (balance < 0 ? '−' : '+') + Utils.fmt(Math.abs(balance))) + ' kcal', 'sobre ' + elapsedDates.length + ' días transcurridos', balance <= 0 ? 'text-emerald-500' : 'text-rose-500')}
+        ${statCard('Gastado (transcurrido)', Utils.fmt(spentElapsed) + ' kcal', elapsedDates.length ? 'TDEE × ' + elapsedDates.length + ' día(s)' : 'sin días transcurridos', 'text-emerald-500')}
+        ${statCard('Balance ' + (isCurrentMonth ? 'parcial' : 'final'), (balance === 0 ? '0' : (balance < 0 ? '−' : '+') + Utils.fmt(Math.abs(balance))) + ' kcal', elapsedDates.length ? 'sobre ' + elapsedDates.length + ' días transcurridos' : 'sin días transcurridos', balance <= 0 ? 'text-emerald-500' : 'text-rose-500')}
         ${statCard('Proyección', Utils.fmt(projection) + ' kcal', isCurrentMonth ? 'estimada a fin de mes' : 'total registrado', '')}
       </div>
 

@@ -1,0 +1,4 @@
+# Evita que el volcado de la base de datos se descargue desde el navegador.
+<FilesMatch "\.(sql|md)$">
+    Require all denied
+</FilesMatch>

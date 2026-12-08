@@ -21,6 +21,13 @@ function copyStaticFiles() {
       if (existsSync(from)) cpSync(from, resolve(out, 'js'), { recursive: true })
       const htaccess = resolve(root, '.htaccess')
       if (existsSync(htaccess)) cpSync(htaccess, resolve(out, '.htaccess'))
+      // Compatibilidad transitoria: el despliegue anterior referenciaba este
+      // nombre con hash. Si un navegador guardó ese HTML en caché, seguimos
+      // sirviendo el CSS (con el nombre nuevo) para que no quede sin estilos.
+      const css = resolve(out, 'assets/index.css')
+      if (existsSync(css)) {
+        cpSync(css, resolve(out, 'assets/index-A_awthoj.css'))
+      }
     }
   }
 }
@@ -39,7 +46,15 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    emptyOutDir: true
+    emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        // Nombre fijo: GitHub Pages cachea el HTML unos minutos; si el CSS
+        // llevara hash, un HTML viejo apuntaría a un archivo ya borrado y la
+        // página se vería sin estilos. Con nombre estable siempre existe.
+        assetFileNames: 'assets/[name][extname]'
+      }
+    }
   },
   plugins: [copyStaticFiles()]
 })

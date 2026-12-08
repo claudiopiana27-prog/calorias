@@ -19,6 +19,12 @@ body { -webkit-font-smoothing: antialiased; }
   white-space: nowrap;
   transition: all .15s ease;
 }
+
+/* En pantallas muy estrechas, compactar las pestañas para que se vean las 4. */
+@media (max-width: 400px) {
+  #main-nav { gap: 0.15rem; }
+  .nav-tab { padding: 0.45rem 0.5rem; font-size: 0.78rem; }
+}
 .nav-tab:hover { color: #1e293b; background: rgba(148, 163, 184, .12); }
 html.dark .nav-tab:hover { color: #f1f5f9; }
 .nav-tab.active {
